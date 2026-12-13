@@ -1,0 +1,19 @@
+# 环境变量（.env.example 需要保留）
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# 本地 Chroma 索引
+data/
+
+# 用户 PDF 可以选择不提交；默认保留 docs 目录结构。
+docs/*.pdf
+*.sqlite3
+.awc/
