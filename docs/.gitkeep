@@ -1,0 +1,2 @@
+# 把 PDF 文件放在这个目录（支持子目录），然后运行：
+# python scripts/ingest.py

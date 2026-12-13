@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# local-docs-rag 项目目录。.env 和 docs/ 默认都以这里为基准，避免受启动目录影响。
+# Enterprise-RAG-Knowledge-Base 项目目录。.env 和 docs/ 默认都以这里为基准，避免受启动目录影响。
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # 同时把 .env 加载到进程环境，保证 HF_ENDPOINT、HF_HOME 等第三方变量也生效。
@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     app_name: str = "本地文档 RAG 问答"
     app_version: str = "1.0.0"
 
-    # 相对路径会基于 local-docs-rag/ 解析。
+    # 相对路径会基于 Enterprise-RAG-Knowledge-Base/ 解析。
     docs_dir: Path = Path("docs")
     chroma_dir: Path = Path("data/chroma")
     chroma_collection: str = "local_docs"

@@ -158,7 +158,7 @@ def parse_args() -> argparse.Namespace:
         "--docs-dir",
         type=Path,
         default=None,
-        help="PDF 目录，默认使用 .env 中的 DOCS_DIR（local-docs-rag/docs）",
+        help="PDF 目录，默认使用 .env 中的 DOCS_DIR（Enterprise-RAG-Knowledge-Base/docs）",
     )
     return parser.parse_args()
 

@@ -15,13 +15,14 @@
 
 - **核心框架**：FastAPI, LangChain
 - **向量检索**：ChromaDB, Sentence-Transformers (BAAI/bge-small-zh-v1.5)
-- **工程依赖**：Tenacity (重试), Pydantic (数据校验), SSE-Starlette (流式推送)
+- **前端界面**：Streamlit, Requests
+- **工程依赖**：Tenacity (重试), Pydantic (数据校验), FastAPI StreamingResponse (SSE 流式推送)
 
 
 ## 目录结构
 
 ```text
-local-docs-rag/
+Enterprise-RAG-Knowledge-Base/
 ├─ app/
 │  ├─ config.py        # 配置与环境变量
 │  ├─ providers.py     # Embeddings / Chroma / ChatOpenAI 工厂
@@ -32,8 +33,10 @@ local-docs-rag/
 │  └─ ingest.py        # PDF 扫描、切分、重建 Chroma 索引
 ├─ docs/               # 把你的 PDF 放在这里（支持子目录）
 ├─ data/chroma/        # Chroma 持久化目录（运行后生成）
-├─ .env.example
-└─ requirements.txt
+├─ frontend.py         # Streamlit 流式聊天前端
+├─ requirements.txt
+├─ requirements-frontend.txt
+└─ .env.example
 ```
 
 ## 1. 安装
@@ -41,7 +44,7 @@ local-docs-rag/
 需要 Python 3.11+（代码使用了 `asyncio.timeout`）。
 
 ```powershell
-cd local-docs-rag
+cd Enterprise-RAG-Knowledge-Base
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -50,7 +53,7 @@ pip install -r requirements.txt
 macOS / Linux：
 
 ```bash
-cd local-docs-rag
+cd Enterprise-RAG-Knowledge-Base
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -287,3 +290,35 @@ async function askRag(
 - 本地 embedding 模型会随进程加载；多 uvicorn worker 会重复占用内存，建议单进程运行。
 - 接口没有鉴权，默认只适合本地或内网使用。公网部署请在反向代理层增加认证、限流与访问控制。
 - SSE 请求使用 `fetch` POST，因此不能用浏览器原生 `EventSource`（后者只能 GET）。
+
+## Streamlit 前端
+
+`frontend.py` 通过 `requests` 读取 FastAPI 的 SSE 流，再把 `token` 内容交给 Streamlit 原生 `st.write_stream`，实现逐字渲染；引用来源、页码和预览会在回答下方以 `st.caption` 展示。
+
+安装前端依赖（如果已经建好后端 `.venv`，直接复用即可）：
+
+```powershell
+cd "C:\Users\HONOR\Desktop\Enterprise-RAG-Knowledge-Base"
+.\.venv\Scripts\python.exe -m pip install -r requirements-frontend.txt
+```
+
+先启动 FastAPI：
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+```
+
+再打开另一个终端启动 Streamlit：
+
+```powershell
+cd "C:\Users\HONOR\Desktop\Enterprise-RAG-Knowledge-Base"
+.\.venv\Scripts\python.exe -m streamlit run frontend.py
+```
+
+Streamlit 默认打开 `http://localhost:8501`。如果 RAG 后端地址不是 `http://127.0.0.1:8001/api/chat`，可在启动前设置：
+
+```powershell
+$env:RAG_API_URL = "http://其他地址:端口/api/chat"
+.\.venv\Scripts\python.exe -m streamlit run frontend.py
+```
+
